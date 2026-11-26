@@ -22,7 +22,7 @@ const gruposCompras = [
       { href: "/solicitudes", label: "Solicitudes", exacto: true },
       { href: "/solicitudes/nueva", label: "Nueva solicitud" },
       { href: "/reportes", label: "Reporte de solicitudes" },
-      { href: "/proyectos", label: "Proyectos / órdenes de trabajo" },
+      { href: "/proyectos", label: "OT y PI (Maestro)" },
       { href: "/productos", label: "Catálogo de productos" }
     ]
   },
