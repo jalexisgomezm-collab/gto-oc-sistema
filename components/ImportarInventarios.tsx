@@ -66,6 +66,41 @@ export default function ImportarInventarios() {
     }
   }
 
+  async function porLotes(file: File, rpc: string, nombre: string, extra?: (i: number) => Record<string, any>) {
+    setOcupado(true);
+    try {
+      const items: any[] = await leer(file);
+      const supabase = createClient();
+      let lineas = 0,
+        conProd = 0;
+      for (let i = 0; i < items.length; i += 200) {
+        const { data, error } = await supabase.rpc(rpc, { items: items.slice(i, i + 200), ...(extra ? extra(i) : {}) });
+        if (error) throw new Error(error.message);
+        lineas += data.lineas;
+        conProd += data.con_producto;
+        anotar(`${nombre}: ${Math.min(i + 200, items.length)} de ${items.length}…`);
+      }
+      anotar(`✔ ${nombre}: ${lineas} líneas, ${conProd} enlazadas a un producto del catálogo.`);
+    } catch (e: any) {
+      anotar(`✖ ${e.message}`);
+    } finally {
+      setOcupado(false);
+    }
+  }
+
+  async function rubros(file: File) {
+    setOcupado(true);
+    try {
+      const { data, error } = await createClient().rpc("importar_rubros_proveedores", { items: await leer(file) });
+      if (error) throw new Error(error.message);
+      anotar(`✔ Proveedores: ${data.actualizados} completados con rubro/web. Sin coincidencia: ${(data.sin_coincidencia || []).join(", ") || "ninguno"}.`);
+    } catch (e: any) {
+      anotar(`✖ ${e.message}`);
+    } finally {
+      setOcupado(false);
+    }
+  }
+
   return (
     <div className="space-y-4">
       <div className="bg-white border border-gray-200 rounded-lg p-5 grid grid-cols-3 gap-6">
@@ -80,6 +115,20 @@ export default function ImportarInventarios() {
         <label className="block">
           <span className="block text-sm font-medium mb-1">Clasificación del catálogo</span>
           <input id="archivo-clasificacion" type="file" accept=".json" disabled={ocupado} onChange={(e) => e.target.files?.[0] && clasificacion(e.target.files[0])} className="text-sm" />
+        </label>
+      </div>
+      <div className="bg-white border border-gray-200 rounded-lg p-5 grid grid-cols-3 gap-6">
+        <label className="block">
+          <span className="block text-sm font-medium mb-1">Cotizaciones históricas 2025</span>
+          <input id="archivo-cotizaciones" type="file" accept=".json" disabled={ocupado} onChange={(e) => e.target.files?.[0] && porLotes(e.target.files[0], "importar_cotizaciones_historicas", "Cotizaciones 2025")} className="text-sm" />
+        </label>
+        <label className="block">
+          <span className="block text-sm font-medium mb-1">Compras históricas 2025 (no toca el stock)</span>
+          <input id="archivo-compras" type="file" accept=".json" disabled={ocupado} onChange={(e) => e.target.files?.[0] && porLotes(e.target.files[0], "importar_compras_historicas", "Compras 2025", (i) => ({ p_borrar: i === 0 }))} className="text-sm" />
+        </label>
+        <label className="block">
+          <span className="block text-sm font-medium mb-1">Rubros de proveedores</span>
+          <input id="archivo-rubros" type="file" accept=".json" disabled={ocupado} onChange={(e) => e.target.files?.[0] && rubros(e.target.files[0])} className="text-sm" />
         </label>
       </div>
       <div id="registro-importacion" className="bg-gray-900 text-gray-100 rounded-lg p-4 font-mono text-xs min-h-[120px] whitespace-pre-wrap">

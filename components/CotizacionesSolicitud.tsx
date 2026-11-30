@@ -36,6 +36,23 @@ export interface CotizacionItem {
   motivo_excepcion: string | null;
 }
 
+export interface ReferenciaPrecio {
+  item_id: string;
+  origen: string;
+  fecha: string | null;
+  descripcion: string;
+  proveedor: string | null;
+  cantidad: number | null;
+  um: string | null;
+  precio_unitario: number;
+  moneda: string | null;
+  comprado: boolean | null;
+  solicitud_numero: number | null;
+  parecido: number | null;
+}
+
+const ORIGEN_REF: Record<string, string> = { cotizacion_2025: "Cotización 2025", compra_2025: "Compra 2025", requerimiento: "Requerimiento" };
+
 export interface ItemParaCotizar {
   id: string;
   posicion: number;
@@ -85,6 +102,7 @@ export default function CotizacionesSolicitud({
   cotItems,
   items,
   proveedores,
+  referencias = [],
   ordenes,
   hayPendientes
 }: {
@@ -94,6 +112,7 @@ export default function CotizacionesSolicitud({
   cotItems: CotizacionItem[];
   items: ItemParaCotizar[];
   proveedores: ProveedorOpcion[];
+  referencias?: ReferenciaPrecio[];
   ordenes: { id: string; numero: number | null; tipo: string | null; proveedor: string | null; anulada: boolean }[];
   hayPendientes: boolean;
 }) {
@@ -385,6 +404,8 @@ export default function CotizacionesSolicitud({
           </button>
         )}
       </div>
+
+      <ReferenciasPrecios items={items} referencias={referencias} />
 
       <ol className="text-xs text-gray-600 bg-gray-50 rounded-md px-4 py-3 space-y-1 list-decimal list-inside">
         <li>Consulta a los proveedores (pasa la solicitud a <b>En consulta</b> en Seguimiento).</li>
@@ -873,5 +894,61 @@ export default function CotizacionesSolicitud({
         </div>
       )}
     </section>
+  );
+}
+
+
+/** Precios anteriores (cotizaciones y compras 2025, y requerimientos pasados) para comparar con lo que se cotiza ahora. */
+function ReferenciasPrecios({ items, referencias }: { items: ItemParaCotizar[]; referencias: ReferenciaPrecio[] }) {
+  const conRef = items.filter((it) => referencias.some((r) => r.item_id === it.id));
+  if (conRef.length === 0) return null;
+  const fecha = (f: string | null) => (f ? f.split("-").reverse().join("/") : "—");
+  return (
+    <details className="border border-amber-200 bg-amber-50/60 rounded-md" open>
+      <summary className="cursor-pointer px-3 py-2 text-xs font-semibold text-amber-800">
+        Precios anteriores de referencia ({conRef.length} de {items.length} ítems) · precios sin IGV
+      </summary>
+      <div className="px-3 pb-3 space-y-2">
+        {conRef.map((it) => {
+          const refs = referencias.filter((r) => r.item_id === it.id);
+          const porMoneda: Record<string, number> = {};
+          for (const r of refs) {
+            const m = r.moneda || "SOLES";
+            porMoneda[m] = Math.min(porMoneda[m] ?? Infinity, Number(r.precio_unitario));
+          }
+          return (
+            <div key={it.id} className="text-xs">
+              <p className="font-medium text-gray-700">
+                {it.posicion}. {it.descripcion}
+                <span className="ml-2 font-normal text-gray-500">
+                  Más bajo: {Object.entries(porMoneda).map(([m, v]) => `${simbolo(m)} ${money(v)}`).join(" · ")}
+                </span>
+              </p>
+              <ul className="mt-0.5 space-y-0.5 text-gray-600">
+                {refs.map((r, k) => (
+                  <li key={k} className="flex flex-wrap gap-x-2">
+                    <span className="tabular-nums text-gray-400 w-20">{fecha(r.fecha)}</span>
+                    <span className="font-semibold tabular-nums">
+                      {simbolo(r.moneda || "SOLES")} {money(Number(r.precio_unitario))}
+                      {r.um ? `/${r.um}` : ""}
+                    </span>
+                    <span>{r.proveedor || "—"}</span>
+                    <span className="text-gray-400">
+                      {ORIGEN_REF[r.origen] || r.origen}
+                      {r.solicitud_numero ? ` RQ ${r.solicitud_numero}` : ""}
+                      {r.comprado ? " · comprado" : ""}
+                      {r.parecido !== null && Number(r.parecido) < 1 ? ` · descripción parecida: «${r.descripcion.slice(0, 60)}»` : ""}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          );
+        })}
+        <p className="text-[11px] text-gray-400">
+          Ver todo en <a href="/precios" className="text-verde hover:underline">Historial de precios</a>.
+        </p>
+      </div>
+    </details>
   );
 }

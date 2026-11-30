@@ -410,9 +410,14 @@ export default function ProductosLista({ productos, familias }: { productos: Pro
                         </button>
                       </>
                     ) : (
-                      <button type="button" onClick={() => empezarEdicion(p)} className="text-verde hover:underline text-sm">
-                        Editar
-                      </button>
+                      <>
+                        <a href={`/precios?producto=${p.id}`} className="text-gray-500 hover:underline text-sm mr-3">
+                          Precios
+                        </a>
+                        <button type="button" onClick={() => empezarEdicion(p)} className="text-verde hover:underline text-sm">
+                          Editar
+                        </button>
+                      </>
                     )}
                   </td>
                 </tr>

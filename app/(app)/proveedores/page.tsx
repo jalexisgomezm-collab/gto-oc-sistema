@@ -5,7 +5,7 @@ export default async function ProveedoresPage() {
   const supabase = await createClient();
   const { data: proveedores } = await supabase
     .from("proveedores")
-    .select("id, razon_social, ruc, contacto, telefono, activo")
+    .select("id, razon_social, ruc, contacto, telefono, activo, rubro, web, nombre_comercial")
     .order("razon_social", { ascending: true });
 
   return (
@@ -23,6 +23,7 @@ export default async function ProveedoresPage() {
             <tr>
               <th className="text-left px-4 py-2">Razón social</th>
               <th className="text-left px-4 py-2">RUC</th>
+              <th className="text-left px-4 py-2">Rubro</th>
               <th className="text-left px-4 py-2">Contacto</th>
               <th className="text-left px-4 py-2">Teléfono</th>
               <th className="text-left px-4 py-2">Estado</th>
@@ -32,8 +33,19 @@ export default async function ProveedoresPage() {
           <tbody className="divide-y divide-gray-100">
             {(proveedores || []).map((p) => (
               <tr key={p.id}>
-                <td className="px-4 py-2 font-medium">{p.razon_social}</td>
+                <td className="px-4 py-2 font-medium">
+                  {p.razon_social}
+                  {(p as any).nombre_comercial && <span className="block text-xs font-normal text-gray-400">{(p as any).nombre_comercial}</span>}
+                </td>
                 <td className="px-4 py-2 text-gray-600">{p.ruc}</td>
+                <td className="px-4 py-2 text-gray-600 text-xs">
+                  {(p as any).rubro || "—"}
+                  {(p as any).web && (
+                    <a href={(p as any).web} target="_blank" rel="noreferrer" className="block text-verde hover:underline">
+                      web
+                    </a>
+                  )}
+                </td>
                 <td className="px-4 py-2 text-gray-600">{p.contacto}</td>
                 <td className="px-4 py-2 text-gray-600">{p.telefono}</td>
                 <td className="px-4 py-2">
@@ -50,7 +62,7 @@ export default async function ProveedoresPage() {
             ))}
             {(!proveedores || proveedores.length === 0) && (
               <tr>
-                <td colSpan={6} className="px-4 py-8 text-center text-gray-400">
+                <td colSpan={7} className="px-4 py-8 text-center text-gray-400">
                   Aún no hay proveedores registrados.
                 </td>
               </tr>

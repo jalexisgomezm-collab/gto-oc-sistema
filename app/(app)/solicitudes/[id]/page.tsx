@@ -60,15 +60,18 @@ export default async function SolicitudDetallePage({ params }: { params: Promise
   let cotizaciones: any[] = [];
   let cotItems: any[] = [];
   let proveedores: any[] = [];
+  let referencias: any[] = [];
   if (esCompras) {
-    const [{ data: cots }, { data: cis }, { data: provs }] = await Promise.all([
+    const [{ data: cots }, { data: cis }, { data: provs }, { data: refs }] = await Promise.all([
       supabase.from("solicitud_cotizaciones").select("*").eq("solicitud_id", id).order("created_at", { ascending: true }),
       supabase
         .from("solicitud_cotizacion_items")
         .select("id, cotizacion_id, item_id, cantidad, precio_unitario, elegido, justificacion, motivo_excepcion")
         .eq("solicitud_id", id),
-      supabase.from("proveedores").select("id, razon_social, ruc").eq("activo", true).order("razon_social", { ascending: true })
+      supabase.from("proveedores").select("id, razon_social, ruc").eq("activo", true).order("razon_social", { ascending: true }),
+      supabase.rpc("referencia_precios", { p_solicitud: id })
     ]);
+    referencias = refs || [];
     cotizaciones = cots || [];
     cotItems = cis || [];
     proveedores = provs || [];
@@ -256,6 +259,7 @@ export default async function SolicitudDetallePage({ params }: { params: Promise
             proveedores={proveedores}
             ordenes={ordenes}
             hayPendientes={hayPendientes}
+            referencias={referencias}
           />
         </div>
       )}

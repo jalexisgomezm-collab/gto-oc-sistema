@@ -32,7 +32,8 @@ const gruposCompras = [
       { href: "/ordenes", label: "Órdenes", exacto: true },
       { href: "/ordenes/nueva", label: "Nueva orden" },
       { href: "/proveedores", label: "Proveedores" },
-      { href: "/compras-menores", label: "Compras menores" }
+      { href: "/compras-menores", label: "Compras menores" },
+      { href: "/precios", label: "Historial de precios" }
     ]
   },
   {
@@ -65,6 +66,7 @@ const ICONOS: Record<string, string> = {
   "/almacen": "M3 21V8l9-5 9 5v13M7 21v-8h10v8M7 17h10",
   "/almacen/ubicaciones": "M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11zM12 12.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z",
   "/patrimonio": "M4 20h16M6 20V9l6-5 6 5v11M10 20v-6h4v6",
+  "/precios": "M3 17l6-6 4 4 8-8M15 7h6v6",
   "/usuarios": "M9 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zM3 20a6 6 0 0 1 12 0M16 4.5a3 3 0 0 1 0 6M21 20a5 5 0 0 0-4-4.9",
   correo: "M3 5h18v14H3zM3 7l9 6 9-6"
 };
