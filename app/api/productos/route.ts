@@ -18,12 +18,12 @@ export async function GET(req: NextRequest) {
     .from("catalogo_productos")
     .select("id, descripcion, um, codigo, familia, activo, imagen_url")
     .order("descripcion", { ascending: true })
-    .limit(soloActivos ? 20 : 500);
+    .limit(soloActivos ? 20 : 5000);
 
   if (soloActivos) query = query.eq("activo", true);
   if (q) {
     const limpio = q.replace(/[%,()*]/g, "");
-    query = query.or(`descripcion.ilike.%${limpio}%,codigo.ilike.%${limpio}%`);
+    query = query.or(`descripcion.ilike.%${limpio}%,codigo.ilike.%${limpio}%,codigo_anterior.ilike.%${limpio}%,n_parte.ilike.%${limpio}%`);
   }
 
   const { data, error } = await query;
@@ -44,7 +44,7 @@ export async function POST(req: NextRequest) {
   if (!descripcion) return NextResponse.json({ error: "La descripción es obligatoria" }, { status: 400 });
 
   const um = (body.um || "UND").trim() || "UND";
-  // el código se asigna solo (FAMILIA-0001); la familia es opcional: si no se indica, se sugiere por la descripción
+  // el código se asigna solo (PRD-00001, único y fijo); la familia es opcional: si no se indica, se sugiere por la descripción
   const familia = body.familia ? String(body.familia).trim().toUpperCase() : null;
   const imagenUrl = body.imagen_url ? String(body.imagen_url).trim() : null;
 

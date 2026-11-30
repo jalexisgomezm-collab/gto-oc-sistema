@@ -19,12 +19,14 @@ export async function PUT(req: NextRequest, { params }: { params: Promise<{ id: 
   const familia = body.familia ? String(body.familia).trim().toUpperCase() : null;
   const activo = body.activo !== false;
   const imagenUrl = body.imagen_url ? String(body.imagen_url).trim() : null;
+  const extra: Record<string, any> = {};
+  for (const k of ["categoria", "marca", "n_parte"]) if (k in body) extra[k] = body[k] ? String(body[k]).trim().toUpperCase() : null;
 
   const { data, error } = await supabase
     .from("catalogo_productos")
-    .update({ descripcion, um, ...(familia ? { familia } : {}), activo, imagen_url: imagenUrl, updated_at: new Date().toISOString() })
+    .update({ descripcion, um, ...(familia ? { familia } : {}), activo, imagen_url: imagenUrl, ...extra, updated_at: new Date().toISOString() })
     .eq("id", id)
-    .select("id, descripcion, um, codigo, familia, activo, imagen_url")
+    .select("id, descripcion, um, codigo, familia, activo, imagen_url, categoria, marca, n_parte, codigo_anterior")
     .single();
 
   if (error) {

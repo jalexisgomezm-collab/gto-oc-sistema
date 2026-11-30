@@ -36,6 +36,14 @@ const gruposCompras = [
     ]
   },
   {
+    titulo: "Inventarios",
+    enlaces: [
+      { href: "/almacen", label: "Inventario de almacén", exacto: true },
+      { href: "/almacen/ubicaciones", label: "Ubicaciones" },
+      { href: "/patrimonio", label: "Inventario patrimonial" }
+    ]
+  },
+  {
     titulo: "Administración",
     enlaces: [{ href: "/usuarios", label: "Usuarios y accesos" }]
   }
@@ -54,6 +62,9 @@ const ICONOS: Record<string, string> = {
   "/ordenes/nueva": "M12 5v14M5 12h14",
   "/proveedores": "M3 7h18v13H3zM8 7V4h8v3M3 12h18",
   "/compras-menores": "M6 7h12l-1 13H7zM9 7a3 3 0 0 1 6 0",
+  "/almacen": "M3 21V8l9-5 9 5v13M7 21v-8h10v8M7 17h10",
+  "/almacen/ubicaciones": "M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11zM12 12.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z",
+  "/patrimonio": "M4 20h16M6 20V9l6-5 6 5v11M10 20v-6h4v6",
   "/usuarios": "M9 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zM3 20a6 6 0 0 1 12 0M16 4.5a3 3 0 0 1 0 6M21 20a5 5 0 0 0-4-4.9",
   correo: "M3 5h18v14H3zM3 7l9 6 9-6"
 };

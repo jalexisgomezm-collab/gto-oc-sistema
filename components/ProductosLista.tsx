@@ -11,6 +11,11 @@ interface Producto {
   familia: string | null;
   activo: boolean;
   imagen_url?: string | null;
+  categoria?: string | null;
+  marca?: string | null;
+  n_parte?: string | null;
+  codigo_anterior?: string | null;
+  stock?: number | null;
 }
 
 interface Familia {
@@ -49,6 +54,7 @@ export default function ProductosLista({ productos, familias }: { productos: Pro
 
   const [filtroFamilia, setFiltroFamilia] = useState("");
   const [busqueda, setBusqueda] = useState("");
+  const [limite, setLimite] = useState(150);
 
   const nombreFamilia = (c: string | null) => familias.find((f) => f.codigo === c)?.nombre || c || "—";
   const conteo = useMemo(() => {
@@ -61,7 +67,14 @@ export default function ProductosLista({ productos, familias }: { productos: Pro
     .filter((p) => !filtroFamilia || p.familia === filtroFamilia)
     .filter((p) => {
       const q = busqueda.trim().toLowerCase();
-      return !q || p.descripcion.toLowerCase().includes(q) || (p.codigo || "").toLowerCase().includes(q);
+      return (
+        !q ||
+        p.descripcion.toLowerCase().includes(q) ||
+        (p.codigo || "").toLowerCase().includes(q) ||
+        (p.codigo_anterior || "").toLowerCase().includes(q) ||
+        (p.n_parte || "").toLowerCase().includes(q) ||
+        (p.categoria || "").toLowerCase().includes(q)
+      );
     })
     .sort((a, b) => (a.codigo || "").localeCompare(b.codigo || ""));
 
@@ -104,16 +117,17 @@ export default function ProductosLista({ productos, familias }: { productos: Pro
           descripcion: borradorEdicion.descripcion,
           um: borradorEdicion.um,
           familia: borradorEdicion.familia,
+          categoria: borradorEdicion.categoria || null,
+          marca: borradorEdicion.marca || null,
+          n_parte: borradorEdicion.n_parte || null,
           activo: borradorEdicion.activo,
           imagen_url: borradorEdicion.imagen_url || null
         })
       });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || "No se pudo guardar");
-      setLista((prev) => prev.map((p) => (p.id === data.producto.id ? data.producto : p)));
-      if (anterior && anterior.codigo !== data.producto.codigo) {
-        setAviso(`El producto cambió de familia: su código pasó de ${anterior.codigo} a ${data.producto.codigo}.`);
-      }
+      setLista((prev) => prev.map((p) => (p.id === data.producto.id ? { ...p, ...data.producto } : p)));
+      if (anterior) setAviso(`Producto ${data.producto.codigo} actualizado.`);
       setEditandoId(null);
       setBorradorEdicion(null);
     } catch (err: any) {
@@ -184,7 +198,7 @@ export default function ProductosLista({ productos, familias }: { productos: Pro
             />
           </div>
           <div className="col-span-3">
-            <label className="block text-xs text-gray-500 mb-1">Familia</label>
+            <label className="block text-xs text-gray-500 mb-1">Clasificación</label>
             <select value={nuevaFamilia} onChange={(e) => setNuevaFamilia(e.target.value)} className="w-full border border-gray-300 rounded-md px-2 py-1.5 text-sm">
               <option value="">Automática (según la descripción)</option>
               {familias.map((f) => (
@@ -212,7 +226,7 @@ export default function ProductosLista({ productos, familias }: { productos: Pro
             </button>
           </div>
         </div>
-        <p className="text-[11px] text-gray-400">El código se asigna solo al guardar.</p>
+        <p className="text-[11px] text-gray-400">El código PRD-00000 se asigna solo al guardar y no cambia nunca (sirve para la etiqueta RFID).</p>
         {nuevaImagenPreview && <img src={nuevaImagenPreview} alt="Vista previa" className="w-16 h-16 object-cover rounded-md border border-gray-200" />}
       </form>
 
@@ -223,8 +237,8 @@ export default function ProductosLista({ productos, familias }: { productos: Pro
         <input
           value={busqueda}
           onChange={(e) => setBusqueda(e.target.value)}
-          placeholder="Buscar por código o descripción..."
-          className="border border-gray-300 rounded-md px-3 py-1.5 text-sm w-72"
+          placeholder="Buscar por código, código antiguo, N/P o descripción..."
+          className="border border-gray-300 rounded-md px-3 py-1.5 text-sm w-80"
         />
         <button
           type="button"
@@ -257,14 +271,15 @@ export default function ProductosLista({ productos, familias }: { productos: Pro
               <th className="text-left px-4 py-2">Código</th>
               <th className="text-left px-4 py-2">Foto</th>
               <th className="text-left px-4 py-2">Descripción</th>
-              <th className="text-left px-4 py-2">Familia</th>
+              <th className="text-left px-4 py-2">Clasificación</th>
+              <th className="text-right px-4 py-2">Stock</th>
               <th className="text-left px-4 py-2">U.M.</th>
               <th className="text-left px-4 py-2">Estado</th>
               <th className="text-right px-4 py-2"></th>
             </tr>
           </thead>
           <tbody className="divide-y divide-gray-100">
-            {visibles.map((p) => {
+            {visibles.slice(0, limite).map((p) => {
               const editando = editandoId === p.id;
               return (
                 <tr key={p.id}>
@@ -297,7 +312,36 @@ export default function ProductosLista({ productos, familias }: { productos: Pro
                         className="w-full border border-gray-300 rounded-md px-2 py-1 text-sm"
                       />
                     ) : (
-                      p.descripcion
+                      <div>
+                        <p>{p.descripcion}</p>
+                        <p className="text-[11px] text-gray-400">
+                          {[p.n_parte && `N/P ${p.n_parte}`, p.marca && `Marca ${p.marca}`, p.codigo_anterior && `Antes: ${p.codigo_anterior}`]
+                            .filter(Boolean)
+                            .join(" · ")}
+                        </p>
+                      </div>
+                    )}
+                    {editando && (
+                      <div className="grid grid-cols-3 gap-1 mt-1">
+                        <input
+                          value={borradorEdicion?.categoria || ""}
+                          onChange={(e) => setBorradorEdicion((d) => (d ? { ...d, categoria: e.target.value.toUpperCase() } : d))}
+                          placeholder="Categoría"
+                          className="border border-gray-300 rounded-md px-2 py-1 text-xs"
+                        />
+                        <input
+                          value={borradorEdicion?.n_parte || ""}
+                          onChange={(e) => setBorradorEdicion((d) => (d ? { ...d, n_parte: e.target.value.toUpperCase() } : d))}
+                          placeholder="N/P"
+                          className="border border-gray-300 rounded-md px-2 py-1 text-xs"
+                        />
+                        <input
+                          value={borradorEdicion?.marca || ""}
+                          onChange={(e) => setBorradorEdicion((d) => (d ? { ...d, marca: e.target.value.toUpperCase() } : d))}
+                          placeholder="Marca"
+                          className="border border-gray-300 rounded-md px-2 py-1 text-xs"
+                        />
+                      </div>
                     )}
                   </td>
                   <td className="px-4 py-2 w-56 text-gray-600">
@@ -314,9 +358,13 @@ export default function ProductosLista({ productos, familias }: { productos: Pro
                         ))}
                       </select>
                     ) : (
-                      <span className="text-xs">{nombreFamilia(p.familia)}</span>
+                      <span className="text-xs">
+                        {p.categoria || nombreFamilia(p.familia)}
+                        {p.categoria && <span className="block text-[10px] text-gray-400">{nombreFamilia(p.familia)}</span>}
+                      </span>
                     )}
                   </td>
+                  <td className="px-4 py-2 w-16 text-right tabular-nums text-xs">{p.stock ?? "—"}</td>
                   <td className="px-4 py-2 w-24">
                     {editando ? (
                       <input
@@ -371,13 +419,20 @@ export default function ProductosLista({ productos, familias }: { productos: Pro
             })}
             {visibles.length === 0 && (
               <tr>
-                <td colSpan={7} className="px-4 py-8 text-center text-gray-400">
+                <td colSpan={8} className="px-4 py-8 text-center text-gray-400">
                   {lista.length === 0 ? "Aún no hay productos en el catálogo." : "No hay productos con ese filtro."}
                 </td>
               </tr>
             )}
           </tbody>
         </table>
+        {visibles.length > limite && (
+          <div className="px-4 py-3 border-t border-gray-100 text-center">
+            <button type="button" onClick={() => setLimite((l) => l + 300)} className="text-sm text-verde hover:underline">
+              Mostrar más ({visibles.length - limite} restantes)
+            </button>
+          </div>
+        )}
       </div>
     </div>
   );
