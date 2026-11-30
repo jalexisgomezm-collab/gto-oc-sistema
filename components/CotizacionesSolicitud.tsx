@@ -906,7 +906,7 @@ function ReferenciasPrecios({ items, referencias }: { items: ItemParaCotizar[]; 
   return (
     <details className="border border-amber-200 bg-amber-50/60 rounded-md" open>
       <summary className="cursor-pointer px-3 py-2 text-xs font-semibold text-amber-800">
-        Precios anteriores de referencia ({conRef.length} de {items.length} ítems) · precios sin IGV
+        Precios anteriores de referencia ({conRef.length} de {items.length} ítems) · cotizaciones sin IGV; las compras 2025 son el precio pagado (normalmente con IGV)
       </summary>
       <div className="px-3 pb-3 space-y-2">
         {conRef.map((it) => {

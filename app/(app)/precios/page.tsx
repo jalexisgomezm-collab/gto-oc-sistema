@@ -22,7 +22,7 @@ export default async function PreciosPage({ searchParams }: { searchParams: Prom
       <h1 className="text-xl font-semibold mb-1">Historial de precios</h1>
       <p className="text-sm text-gray-500 mb-5">
         Junta las cotizaciones de 2025 (maestro de cotizaciones), las compras urgentes 2025 y las cotizaciones que se adjuntan en los requerimientos.
-        Precios unitarios sin IGV. Es solo consulta: no modifica el stock del almacén.
+        Cotizaciones: precio unitario sin IGV. Compras 2025: precio pagado según factura (normalmente con IGV). Es solo consulta: no modifica el stock del almacén.
       </p>
       <HistorialPrecios filas={filas} productos={prods} productoInicial={producto || ""} busquedaInicial={q || ""} />
     </div>
