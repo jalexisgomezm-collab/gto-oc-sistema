@@ -16,6 +16,7 @@ interface Producto {
   n_parte?: string | null;
   codigo_anterior?: string | null;
   stock?: number | null;
+  tipo_existencia?: string | null;
 }
 
 interface Familia {
@@ -326,7 +327,7 @@ export default function ProductosLista({ productos, familias }: { productos: Pro
                         <input
                           value={borradorEdicion?.categoria || ""}
                           onChange={(e) => setBorradorEdicion((d) => (d ? { ...d, categoria: e.target.value.toUpperCase() } : d))}
-                          placeholder="Categoría"
+                          placeholder="Subfamilia"
                           className="border border-gray-300 rounded-md px-2 py-1 text-xs"
                         />
                         <input
@@ -359,8 +360,10 @@ export default function ProductosLista({ productos, familias }: { productos: Pro
                       </select>
                     ) : (
                       <span className="text-xs">
-                        {p.categoria || nombreFamilia(p.familia)}
-                        {p.categoria && <span className="block text-[10px] text-gray-400">{nombreFamilia(p.familia)}</span>}
+                        <span className="font-mono text-[10px] text-gray-400 mr-1">{p.familia}</span>
+                        {nombreFamilia(p.familia)}
+                        {p.categoria && <span className="block text-[11px] text-gray-500">{p.categoria}</span>}
+                        {p.tipo_existencia && <span className="block text-[10px] text-gray-400">Existencia {p.tipo_existencia}</span>}
                       </span>
                     )}
                   </td>

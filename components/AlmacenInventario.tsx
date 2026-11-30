@@ -69,11 +69,14 @@ export default function AlmacenInventario({ productos, stock, ubicaciones }: { p
     return m;
   }, [filas]);
   const total = (id: string) => (porProducto[id] || []).reduce((a, s) => a + Number(s.cantidad), 0);
-  const categorias = useMemo(() => Array.from(new Set(productos.map((p) => p.categoria).filter(Boolean))).sort() as string[], [productos]);
+  const categorias = useMemo(
+    () => Array.from(new Set(productos.map((p) => `${p.familia || "OTR"} · ${p.categoria || "—"}`))).sort() as string[],
+    [productos]
+  );
 
   const q = codigoDesdeLectura(busqueda).toLowerCase();
   const visibles = productos.filter((p) => {
-    if (categoria && p.categoria !== categoria) return false;
+    if (categoria && `${p.familia || "OTR"} · ${p.categoria || "—"}` !== categoria && (p.familia || "OTR") !== categoria) return false;
     const contado = !!porProducto[p.id];
     if (vista === "ref" && !(Number(p.stock_ref_2024) > 0) && !contado) return false;
     if (vista === "contados" && !contado) return false;
@@ -176,11 +179,18 @@ export default function AlmacenInventario({ productos, stock, ubicaciones }: { p
           className="border border-gray-300 rounded-md px-3 py-1.5 text-sm w-96"
         />
         <select value={categoria} onChange={(e) => setCategoria(e.target.value)} className="border border-gray-300 rounded-md px-2 py-1.5 text-sm">
-          <option value="">Todas las categorías</option>
-          {categorias.map((c) => (
-            <option key={c} value={c}>
-              {c}
-            </option>
+          <option value="">Todas las familias</option>
+          {Array.from(new Set(categorias.map((c) => c.split(" · ")[0]))).map((f) => (
+            <optgroup key={f} label={f}>
+              <option value={f}>{f} · (toda la familia)</option>
+              {categorias
+                .filter((c) => c.startsWith(f + " · "))
+                .map((c) => (
+                  <option key={c} value={c}>
+                    {c}
+                  </option>
+                ))}
+            </optgroup>
           ))}
         </select>
         <Pill v="ref" t="Con stock 2024 o contados" />
@@ -226,7 +236,7 @@ export default function AlmacenInventario({ productos, stock, ubicaciones }: { p
                   </td>
                   <td className="px-3 py-2">
                     <p>{p.descripcion}</p>
-                    <p className="text-[11px] text-gray-400">{[p.categoria, p.n_parte && `N/P ${p.n_parte}`, p.marca].filter(Boolean).join(" · ")}</p>
+                    <p className="text-[11px] text-gray-400">{[p.familia && `${p.familia} · ${p.categoria || ""}`, p.n_parte && `N/P ${p.n_parte}`, p.marca].filter(Boolean).join(" · ")}</p>
                     {abierto === p.id && (
                       <div className="mt-2 p-3 bg-gray-50 border border-gray-200 rounded-md space-y-2">
                         <div className="grid grid-cols-12 gap-2">

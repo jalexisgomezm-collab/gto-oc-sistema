@@ -52,9 +52,23 @@ export default function ImportarInventarios() {
     }
   }
 
+  async function clasificacion(file: File) {
+    setOcupado(true);
+    try {
+      const { familias, items } = await leer(file);
+      const { data, error } = await createClient().rpc("aplicar_clasificacion", { p_familias: familias, p_items: items });
+      if (error) throw new Error(error.message);
+      anotar(`✔ Clasificación técnica aplicada: ${data.clasificados} productos por reglas, ${data.por_regla_anterior} según su clasificación anterior.`);
+    } catch (e: any) {
+      anotar(`✖ ${e.message}`);
+    } finally {
+      setOcupado(false);
+    }
+  }
+
   return (
     <div className="space-y-4">
-      <div className="bg-white border border-gray-200 rounded-lg p-5 grid grid-cols-2 gap-6">
+      <div className="bg-white border border-gray-200 rounded-lg p-5 grid grid-cols-3 gap-6">
         <label className="block">
           <span className="block text-sm font-medium mb-1">Catálogo de productos</span>
           <input id="archivo-catalogo" type="file" accept=".json" disabled={ocupado} onChange={(e) => e.target.files?.[0] && catalogo(e.target.files[0])} className="text-sm" />
@@ -62,6 +76,10 @@ export default function ImportarInventarios() {
         <label className="block">
           <span className="block text-sm font-medium mb-1">Inventario patrimonial</span>
           <input id="archivo-patrimonio" type="file" accept=".json" disabled={ocupado} onChange={(e) => e.target.files?.[0] && patrimonio(e.target.files[0])} className="text-sm" />
+        </label>
+        <label className="block">
+          <span className="block text-sm font-medium mb-1">Clasificación técnica</span>
+          <input id="archivo-clasificacion" type="file" accept=".json" disabled={ocupado} onChange={(e) => e.target.files?.[0] && clasificacion(e.target.files[0])} className="text-sm" />
         </label>
       </div>
       <div id="registro-importacion" className="bg-gray-900 text-gray-100 rounded-lg p-4 font-mono text-xs min-h-[120px] whitespace-pre-wrap">
