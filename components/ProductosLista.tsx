@@ -2,6 +2,7 @@
 
 import { useMemo, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
+import FotoAmpliable from "@/components/FotoAmpliable";
 
 interface Producto {
   id: string;
@@ -299,10 +300,8 @@ export default function ProductosLista({ productos, familias }: { productos: Pro
                           className="w-full text-[10px]"
                         />
                       </div>
-                    ) : p.imagen_url ? (
-                      <img src={p.imagen_url} alt="" className="w-10 h-10 object-cover rounded-md border border-gray-200" />
                     ) : (
-                      <div className="w-10 h-10 rounded-md bg-gray-100" />
+                      <FotoAmpliable src={p.imagen_url} className="w-12 h-12" titulo={`${p.codigo} · ${p.descripcion}`} />
                     )}
                   </td>
                   <td className="px-4 py-2">
@@ -363,7 +362,6 @@ export default function ProductosLista({ productos, familias }: { productos: Pro
                         <span className="font-mono text-[10px] text-gray-400 mr-1">{p.familia}</span>
                         {nombreFamilia(p.familia)}
                         {p.categoria && <span className="block text-[11px] text-gray-500">{p.categoria}</span>}
-                        {p.tipo_existencia && <span className="block text-[10px] text-gray-400">Existencia {p.tipo_existencia}</span>}
                       </span>
                     )}
                   </td>

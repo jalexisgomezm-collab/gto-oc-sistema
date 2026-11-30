@@ -58,7 +58,7 @@ export default function ImportarInventarios() {
       const { familias, items } = await leer(file);
       const { data, error } = await createClient().rpc("aplicar_clasificacion", { p_familias: familias, p_items: items });
       if (error) throw new Error(error.message);
-      anotar(`✔ Clasificación técnica aplicada: ${data.clasificados} productos por reglas, ${data.por_regla_anterior} según su clasificación anterior.`);
+      anotar(`✔ Clasificación aplicada: ${data.clasificados} productos por reglas, ${data.por_regla_anterior} según su clasificación anterior.`);
     } catch (e: any) {
       anotar(`✖ ${e.message}`);
     } finally {
@@ -78,7 +78,7 @@ export default function ImportarInventarios() {
           <input id="archivo-patrimonio" type="file" accept=".json" disabled={ocupado} onChange={(e) => e.target.files?.[0] && patrimonio(e.target.files[0])} className="text-sm" />
         </label>
         <label className="block">
-          <span className="block text-sm font-medium mb-1">Clasificación técnica</span>
+          <span className="block text-sm font-medium mb-1">Clasificación del catálogo</span>
           <input id="archivo-clasificacion" type="file" accept=".json" disabled={ocupado} onChange={(e) => e.target.files?.[0] && clasificacion(e.target.files[0])} className="text-sm" />
         </label>
       </div>

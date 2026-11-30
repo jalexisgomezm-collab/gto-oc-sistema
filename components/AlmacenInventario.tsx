@@ -3,6 +3,7 @@
 import { useMemo, useRef, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 import { codigoDesdeLectura } from "@/lib/rfid";
+import FotoAmpliable from "@/components/FotoAmpliable";
 
 interface Producto {
   id: string;
@@ -226,13 +227,7 @@ export default function AlmacenInventario({ productos, stock, ubicaciones }: { p
                     {p.codigo_anterior && <span className="block text-[10px] text-gray-400">{p.codigo_anterior}</span>}
                   </td>
                   <td className="px-3 py-2 w-12">
-                    {p.imagen_url ? (
-                      <a href={p.imagen_url} target="_blank" rel="noreferrer">
-                        <img src={p.imagen_url} alt="" loading="lazy" className="w-10 h-10 object-cover rounded-md border border-gray-200" />
-                      </a>
-                    ) : (
-                      <div className="w-10 h-10 rounded-md bg-gray-100" />
-                    )}
+                    <FotoAmpliable src={p.imagen_url} className="w-12 h-12" titulo={`${p.codigo} · ${p.descripcion}`} />
                   </td>
                   <td className="px-3 py-2">
                     <p>{p.descripcion}</p>

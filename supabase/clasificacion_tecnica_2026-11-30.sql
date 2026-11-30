@@ -72,8 +72,8 @@ begin
     familia = case when categoria_anterior in ('COMPONENTES DE LABORATORIO') then 'ELC'
                    when categoria_anterior in ('DISPOSITIVOS TECNOLÓGICOS') then 'TIC'
                    else 'OTR' end,
-    categoria = case when categoria_anterior in ('COMPONENTES DE LABORATORIO') then 'Componentes electrónicos varios'
-                     when categoria_anterior in ('DISPOSITIVOS TECNOLÓGICOS') then 'Equipos y accesorios informáticos'
+    categoria = case when categoria_anterior in ('COMPONENTES DE LABORATORIO') then 'Otros componentes electrónicos'
+                     when categoria_anterior in ('DISPOSITIVOS TECNOLÓGICOS') then 'Cómputo, redes, cámaras y accesorios'
                      else 'Por clasificar' end
    where not (familia = any(codigos)) or categoria is null or categoria = categoria_anterior;
   get diagnostics resto = row_count;

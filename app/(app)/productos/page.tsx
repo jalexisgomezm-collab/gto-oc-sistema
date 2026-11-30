@@ -18,11 +18,11 @@ export default async function ProductosPage() {
     <div>
       <div className="flex items-start justify-between mb-1">
         <h1 className="text-xl font-semibold">Catálogo de productos</h1>
-        <Link href="/productos/clasificacion" className="text-sm text-verde hover:underline">Clasificación técnica</Link>
+        <Link href="/productos/clasificacion" className="text-sm text-verde hover:underline">Ver clasificación</Link>
       </div>
       <p className="text-sm text-gray-500 mb-6">
         Cada producto tiene un <b>código único</b> <span className="font-mono">PRD-00001</span> que no cambia nunca y que también se graba en la
-        etiqueta RFID. La clasificación va aparte en tres niveles (tipo de existencia SUNAT → familia técnica → subfamilia) y se puede cambiar sin
+        etiqueta RFID. La clasificación (familia y subfamilia) va aparte y se puede cambiar sin
         tocar el código.
       </p>
       <ProductosLista productos={lista} familias={familias || []} />

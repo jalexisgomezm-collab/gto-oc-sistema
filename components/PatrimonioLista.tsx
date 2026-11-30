@@ -3,6 +3,7 @@
 import { useMemo, useRef, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 import { codigoDesdeLectura } from "@/lib/rfid";
+import FotoAmpliable from "@/components/FotoAmpliable";
 
 interface Activo {
   id: string;
@@ -277,13 +278,7 @@ export default function PatrimonioLista({ activos, areas }: { activos: Activo[];
               return (
                 <tr key={clave} className={`align-top ${a.activo ? "" : "opacity-50"}`}>
                   <td className="px-3 py-2 w-16">
-                    {a.foto_url ? (
-                      <a href={a.foto_url} target="_blank" rel="noreferrer">
-                        <img src={a.foto_url} alt="" loading="lazy" className="w-14 h-14 object-cover rounded-md border border-gray-200" />
-                      </a>
-                    ) : (
-                      <div className="w-14 h-14 rounded-md bg-gray-100" />
-                    )}
+                    <FotoAmpliable src={a.foto_url} className="w-14 h-14" titulo={`${filas.map((f) => f.codigo).join(", ")} · ${a.descripcion}`} />
                   </td>
                   <td className="px-3 py-2 font-mono text-xs whitespace-nowrap">
                     {filas.map((f) => (

@@ -21,5 +21,5 @@ export default function GtoStatus({ module, source }: { module: string; source?:
     if (window.GTOStatus) start(); else document.head.appendChild(script);
     return () => { disposed = true; mounted?.dispose(); script.onload = script.onerror = null; script.remove(); };
   }, [module, source]);
-  return <div ref={host} />;
+  return <div ref={host} className="gto-status-host" />;
 }

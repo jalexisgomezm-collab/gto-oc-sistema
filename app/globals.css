@@ -5,3 +5,9 @@
 body {
   font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
 }
+/* La barra verde (hora, avisos, menú GTO) queda fija arriba al bajar en la página */
+.gto-log-shell > .gto-status-host {
+  position: sticky;
+  top: 0;
+  z-index: 45;
+}
