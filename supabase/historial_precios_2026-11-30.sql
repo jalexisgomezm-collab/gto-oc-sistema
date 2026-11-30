@@ -136,7 +136,7 @@ language plpgsql security definer set search_path to 'public', 'extensions' as $
 declare it jsonb; n int := 0; con_prod int := 0; v_prov uuid; v_prod uuid; v_sim numeric;
 begin
   if not public.es_compras() then raise exception 'Sin permiso'; end if;
-  if p_borrar then delete from compras_historicas; end if;
+  if p_borrar then delete from compras_historicas where fuente is not null; end if;
   for it in select * from jsonb_array_elements(items) loop
     v_prov := public.proveedor_por_ruc(it->>'ruc', it->>'proveedor');
     select producto_id, similitud into v_prod, v_sim from public.producto_parecido(it->>'descripcion');
