@@ -111,12 +111,12 @@ begin
   return v;
 end $$;
 
-create or replace function public.importar_cotizaciones_historicas(items jsonb) returns jsonb
+create or replace function public.importar_cotizaciones_historicas(items jsonb, p_borrar boolean default false) returns jsonb
 language plpgsql security definer set search_path to 'public', 'extensions' as $function$
 declare it jsonb; n int := 0; con_prod int := 0; v_prov uuid; v_prod uuid; v_sim numeric;
 begin
   if not public.es_compras() then raise exception 'Sin permiso'; end if;
-  delete from cotizaciones_historicas where fuente = 'Maestro de cotizaciones 2025 (Drive)';
+  if p_borrar then delete from cotizaciones_historicas where fuente = 'Maestro de cotizaciones 2025 (Drive)'; end if;
   for it in select * from jsonb_array_elements(items) loop
     v_prov := public.proveedor_por_ruc(it->>'ruc', it->>'proveedor', it->>'comercial');
     select producto_id, similitud into v_prod, v_sim from public.producto_parecido(it->>'descripcion');
@@ -219,7 +219,7 @@ language sql stable security invoker set search_path to 'public', 'extensions' a
   ) x where x.rn <= 4
 $$;
 grant execute on function public.referencia_precios(uuid) to authenticated;
-revoke all on function public.importar_cotizaciones_historicas(jsonb) from anon;
+revoke all on function public.importar_cotizaciones_historicas(jsonb, boolean) from anon;
 revoke all on function public.importar_compras_historicas(jsonb, boolean) from anon;
 revoke all on function public.importar_rubros_proveedores(jsonb) from anon;
 

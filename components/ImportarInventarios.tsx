@@ -120,7 +120,7 @@ export default function ImportarInventarios() {
       <div className="bg-white border border-gray-200 rounded-lg p-5 grid grid-cols-3 gap-6">
         <label className="block">
           <span className="block text-sm font-medium mb-1">Cotizaciones históricas 2025</span>
-          <input id="archivo-cotizaciones" type="file" accept=".json" disabled={ocupado} onChange={(e) => e.target.files?.[0] && porLotes(e.target.files[0], "importar_cotizaciones_historicas", "Cotizaciones 2025")} className="text-sm" />
+          <input id="archivo-cotizaciones" type="file" accept=".json" disabled={ocupado} onChange={(e) => e.target.files?.[0] && porLotes(e.target.files[0], "importar_cotizaciones_historicas", "Cotizaciones 2025", (i) => ({ p_borrar: i === 0 }))} className="text-sm" />
         </label>
         <label className="block">
           <span className="block text-sm font-medium mb-1">Compras históricas 2025 (no toca el stock)</span>
