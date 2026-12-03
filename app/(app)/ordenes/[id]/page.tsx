@@ -2,6 +2,7 @@ import { notFound } from "next/navigation";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
 import { terminosOrden } from "@/lib/terminosOrden";
+import AdjuntosOrden from "@/components/AdjuntosOrden";
 
 const money = (v: number) => v.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
@@ -16,6 +17,12 @@ export default async function DetalleOrdenPage({ params }: { params: Promise<{ i
   if (!orden) notFound();
 
   const items = (orden.orden_items || []).sort((a: any, b: any) => a.posicion - b.posicion);
+  const { data: adjuntos } = await supabase
+    .from("orden_adjuntos")
+    .select("id, tipo, descripcion, fecha, moneda, monto, numero_operacion, storage_path, nombre, subido_nombre, created_at")
+    .eq("orden_id", id)
+    .order("fecha", { ascending: true })
+    .order("created_at", { ascending: true });
   const simbolo = orden.moneda === "DOLARES" ? "US$" : "S/";
 
   return (
@@ -121,6 +128,15 @@ export default async function DetalleOrdenPage({ params }: { params: Promise<{ i
           </div>
         </div>
       </div>
+
+      <AdjuntosOrden
+        ordenId={orden.id}
+        numero={orden.numero}
+        moneda={orden.moneda}
+        total={Number(orden.total)}
+        adjuntos={(adjuntos as any[]) || []}
+        editable={orden.estado !== "anulada"}
+      />
 
       <div className="bg-white border border-gray-200 rounded-lg p-6 mt-4 space-y-4 text-sm">
         <div className="flex items-center justify-between">
