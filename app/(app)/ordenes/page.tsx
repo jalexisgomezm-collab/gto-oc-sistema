@@ -1,14 +1,73 @@
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
+import OrdenesLista, { type OrdenFila } from "@/components/OrdenesLista";
 
-const money = (v: number) => v.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+/** Supabase devuelve como máximo 1000 filas por consulta: se leen por bloques. */
+async function todas(consulta: (desde: number, hasta: number) => any): Promise<any[]> {
+  const out: any[] = [];
+  for (let i = 0; i < 50; i++) {
+    const { data, error } = await consulta(i * 1000, i * 1000 + 999);
+    if (error || !data) break;
+    out.push(...data);
+    if (data.length < 1000) break;
+  }
+  return out;
+}
 
 export default async function OrdenesPage() {
   const supabase = await createClient();
-  const { data: ordenes } = await supabase
-    .from("ordenes_compra")
-    .select("id, numero, tipo, fecha_emision, moneda, total, estado, proveedores(razon_social)")
-    .order("numero", { ascending: false });
+  const [ordenes, items, adjuntos, solicitudes] = await Promise.all([
+    todas((a, b) =>
+      supabase
+        .from("ordenes_compra")
+        .select("id, numero, tipo, fecha_emision, moneda, total, estado, comprador, doc_relacionado, observaciones, solicitud_id, proveedores(razon_social, ruc), proyectos(numero_orden_trabajo, nombre)")
+        .order("numero", { ascending: false })
+        .range(a, b)
+    ),
+    todas((a, b) => supabase.from("orden_items").select("orden_id, codigo, descripcion").order("id").range(a, b)),
+    todas((a, b) => supabase.from("orden_adjuntos").select("orden_id, tipo, monto, moneda").order("id").range(a, b)),
+    todas((a, b) => supabase.from("solicitudes_pedido").select("id, numero").order("numero").range(a, b))
+  ]);
+
+  const itemsPor = new Map<string, string[]>();
+  for (const it of items) {
+    const arr = itemsPor.get(it.orden_id) || [];
+    arr.push([it.codigo, it.descripcion].filter(Boolean).join(" "));
+    itemsPor.set(it.orden_id, arr);
+  }
+  const adjPor = new Map<string, { n: number; pagos: { monto: number; moneda: string | null }[] }>();
+  for (const a of adjuntos) {
+    const x = adjPor.get(a.orden_id) || { n: 0, pagos: [] };
+    x.n += 1;
+    if (a.tipo === "PAGO" && a.monto != null) x.pagos.push({ monto: Number(a.monto), moneda: a.moneda });
+    adjPor.set(a.orden_id, x);
+  }
+  const spNum = new Map<string, number>(solicitudes.map((s) => [s.id, s.numero]));
+
+  const filas: OrdenFila[] = ordenes.map((o) => {
+    const adj = adjPor.get(o.id);
+    const pagado = (adj?.pagos || []).filter((p) => !p.moneda || p.moneda === o.moneda).reduce((s, p) => s + p.monto, 0);
+    return {
+      id: o.id,
+      numero: o.numero,
+      tipo: o.tipo,
+      fecha_emision: o.fecha_emision,
+      moneda: o.moneda || "SOLES",
+      total: Number(o.total || 0),
+      estado: o.estado || "",
+      proveedor: o.proveedores?.razon_social || "",
+      ruc: o.proveedores?.ruc || "",
+      ot: o.proyectos?.numero_orden_trabajo || "",
+      ot_nombre: o.proyectos?.nombre || "",
+      comprador: o.comprador || "",
+      doc_relacionado: o.doc_relacionado || "",
+      solicitud: o.solicitud_id ? spNum.get(o.solicitud_id) ?? null : null,
+      historico: /registro hist[oó]rico/i.test(o.observaciones || ""),
+      items: (itemsPor.get(o.id) || []).join(" · "),
+      pagado: Math.round(pagado * 100) / 100,
+      adjuntos: adj?.n || 0
+    };
+  });
 
   return (
     <div>
@@ -18,65 +77,7 @@ export default async function OrdenesPage() {
           + Nueva orden
         </Link>
       </div>
-
-      <div className="bg-white border border-gray-200 rounded-lg overflow-hidden">
-        <table className="w-full text-sm">
-          <thead className="bg-gray-50 text-gray-500 text-xs uppercase">
-            <tr>
-              <th className="text-left px-4 py-2">N.º</th>
-              <th className="text-left px-4 py-2">Proveedor</th>
-              <th className="text-left px-4 py-2">Fecha</th>
-              <th className="text-right px-4 py-2">Total</th>
-              <th className="text-left px-4 py-2">Estado</th>
-              <th className="text-right px-4 py-2">Archivos</th>
-              <th></th>
-            </tr>
-          </thead>
-          <tbody className="divide-y divide-gray-100">
-            {(ordenes || []).map((o: any) => (
-              <tr key={o.id}>
-                <td className="px-4 py-2 font-medium whitespace-nowrap">
-                  <span className="text-xs text-gray-400 mr-1">{o.tipo === "SERVICIO" ? "OS" : "OC"}</span>
-                  {o.numero}
-                </td>
-                <td className="px-4 py-2">{o.proveedores?.razon_social}</td>
-                <td className="px-4 py-2 text-gray-600">{o.fecha_emision}</td>
-                <td className="px-4 py-2 text-right">
-                  {o.moneda === "DOLARES" ? "US$" : "S/"} {money(Number(o.total))}
-                </td>
-                <td className="px-4 py-2">
-                  <span className={`text-xs px-2 py-0.5 rounded-full ${o.estado === "emitida" ? "bg-verde-claro text-verde-oscuro" : "bg-gray-100 text-gray-500"}`}>
-                    {o.estado}
-                  </span>
-                </td>
-                <td className="px-4 py-2 text-right whitespace-nowrap">
-                  <a href={`/api/ordenes/${o.id}/docx`} className="text-verde hover:underline text-sm mr-3">
-                    Word
-                  </a>
-                  <a href={`/api/ordenes/${o.id}/pdf`} className="text-verde hover:underline text-sm">
-                    PDF
-                  </a>
-                </td>
-                <td className="px-4 py-2 text-right whitespace-nowrap">
-                  <Link href={`/ordenes/${o.id}`} className="text-verde hover:underline text-sm mr-3">
-                    Ver
-                  </Link>
-                  <Link href={`/ordenes/${o.id}/editar`} className="text-verde hover:underline text-sm">
-                    Editar
-                  </Link>
-                </td>
-              </tr>
-            ))}
-            {(!ordenes || ordenes.length === 0) && (
-              <tr>
-                <td colSpan={7} className="px-4 py-8 text-center text-gray-400">
-                  Aún no se han emitido órdenes de compra.
-                </td>
-              </tr>
-            )}
-          </tbody>
-        </table>
-      </div>
+      <OrdenesLista ordenes={filas} />
     </div>
   );
 }
